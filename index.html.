@@ -1,12 +1,125 @@
-MY 500 SAVINGS TRACKER
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 500 Savings Tracker</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #aaa;
+}
+h2 { text-align: center; color: #174ea6; }
+.stat {
+  background: #e8f0fe;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 9px;
+}
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  font-size: 18px;
+  margin: 12px 0;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #1769d2;
+  color: white;
+  font-size: 17px;
+  margin: 6px 0;
+}
+.reset { background: #c62828; }
+li { padding: 8px; border-bottom: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>MY 500 SAVINGS TRACKER</h2>
+
+<div class="stat">
 Total Savings
-KSh 0
-Deposits
-0
+<h2 id="total">KSh 0</h2>
+Deposits: <strong id="count">0</strong>
+</div>
+
+<div class="stat">
 Target
-KSh 500
-Record Savings
-Enter amount (KSh)
- ADD SAVINGS
-Transaction History
-RESET DATA
+<h3>KSh 500</h3>
+<div id="progress">0% completed</div>
+</div>
+
+<h3>Record Savings</h3>
+<input id="amount" type="number" min="1" placeholder="Enter amount (KSh)">
+<button onclick="addSavings()">ADD SAVINGS</button>
+
+<h3>Transaction History</h3>
+<ul id="history"></ul>
+
+<button class="reset" onclick="resetData()">RESET DATA</button>
+</div>
+
+<script>
+let savings = JSON.parse(localStorage.getItem("savings500") || "[]");
+
+function display() {
+  let total = savings.reduce((sum, item) => sum + item.amount, 0);
+  document.getElementById("total").textContent =
+    "KSh " + total.toLocaleString();
+  document.getElementById("count").textContent = savings.length;
+  document.getElementById("progress").textContent =
+    Math.min(100, total / 500 * 100).toFixed(1) + "% completed";
+
+  document.getElementById("history").innerHTML = savings.map(item =>
+    "<li>KSh " + item.amount.toLocaleString() + " - " +
+    item.date + "</li>"
+  ).reverse().join("");
+
+  localStorage.setItem("savings500", JSON.stringify(savings));
+}
+
+function addSavings() {
+  let input = document.getElementById("amount");
+  let amount = Number(input.value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+  }
+
+  savings.push({
+    amount: amount,
+    date: new Date().toLocaleString()
+  });
+
+  input.value = "";
+  display();
+  alert("Savings recorded successfully!");
+}
+
+function resetData() {
+  if (confirm("Are you sure you want to reset all savings?")) {
+    savings = [];
+    display();
+  }
+}
+
+display();
+</script>
+</body>
+</html>
